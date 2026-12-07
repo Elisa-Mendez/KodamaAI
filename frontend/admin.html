@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrativo — KODAMA AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<!-- Pantalla de inicio de sesión -->
+<section id="authScreen" class="auth-screen">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <img src="assets/images/logo-placeholder.svg" alt="Espacio reservado para logotipo oficial de KODAMA">
+            <h1>KODAMA AI · ADMIN</h1>
+            <p>Panel de administración de la Escuela de Artes Marciales KODAMA</p>
+        </div>
+
+        <div id="loginAlert" class="alert hidden"></div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="loginUsername">Usuario o correo</label>
+                <input id="loginUsername" type="text" class="form-control" required autocomplete="username" placeholder="Ej. admin">
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Contraseña</label>
+                <input id="loginPassword" type="password" class="form-control" required autocomplete="current-password" placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">
+                Iniciar sesión
+            </button>
+        </form>
+
+        <div class="auth-footer-links">
+            <a href="index.html">&larr; Volver al Asistente Virtual KODAMA AI</a>
+        </div>
+    </div>
+</section>
+
+<!-- Dashboard Administrativo -->
+<div id="adminShell" class="admin-shell hidden">
+    <div id="adminOverlay" class="admin-overlay"></div>
+
+    <aside id="adminSidebar" class="admin-sidebar">
+        <div class="admin-brand">
+            <img src="assets/images/logo-placeholder.svg" alt="Espacio reservado logotipo KODAMA">
+            <h1>KODAMA AI · PANEL</h1>
+        </div>
+
+        <nav class="admin-nav" aria-label="Navegación administrativa">
+            <button type="button" class="nav-item active" data-tab="dashboard">Resumen General</button>
+            <button type="button" class="nav-item" data-tab="conversations">Conversaciones</button>
+            <button type="button" class="nav-item" data-tab="leads">Prospectos (Leads)</button>
+            <button type="button" class="nav-item" data-tab="contacts">Atención Humana</button>
+            <button type="button" class="nav-item" data-tab="faqs">Preguntas Frecuentes</button>
+            <button type="button" class="nav-item" data-tab="school">Información KODAMA</button>
+            <button type="button" class="nav-item" data-tab="programs">Programas y Horarios</button>
+            <button type="button" class="nav-item" data-tab="knowledge">Base Conocimiento IA</button>
+        </nav>
+
+        <div class="admin-user-box">
+            <div>
+                <div id="adminUserFullName" class="admin-user-name">Administrador</div>
+                <div id="adminUserRole" class="admin-user-role">Administrador</div>
+            </div>
+            <a href="index.html" class="btn btn-ghost btn-sm">Ver Chatbot</a>
+            <button id="logoutBtn" type="button" class="btn btn-danger btn-sm">Cerrar sesión</button>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div class="admin-topbar-left">
+                <button id="mobileAdminMenu" type="button" class="mobile-admin-menu" aria-label="Menú">&#9776;</button>
+                <h2 id="adminPageTitle">Resumen General</h2>
+            </div>
+            <button id="refreshTabBtn" type="button" class="btn btn-ghost btn-sm">Actualizar</button>
+        </header>
+
+        <div class="admin-content">
+            <!-- TAB 1: DASHBOARD -->
+            <section id="tab-dashboard" class="tab-section">
+                <div id="dashboardKpis" class="kpi-grid"></div>
+                <div class="split-grid">
+                    <div class="panel-card">
+                        <div class="panel-card-header">
+                            <h3>Últimos Prospectos</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                <tr><th>Nombre</th><th>Disciplina</th><th>Teléfono</th><th>Estado</th></tr>
+                                </thead>
+                                <tbody id="dashRecentLeads"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="panel-card-header">
+                            <h3>Solicitudes Pendientes de Atención Humana</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                <tr><th>Solicitante</th><th>Contacto</th><th>Motivo</th></tr>
+                                </thead>
+                                <tbody id="dashPendingContacts"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: CONVERSACIONES -->
+            <section id="tab-conversations" class="tab-section hidden">
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <h3>Historial de Conversaciones</h3>
+                        <div class="toolbar">
+                            <select id="convStatusFilter" class="form-control" style="width:auto;">
+                                <option value="">Todos los estados</option>
+                                <option value="ACTIVE">Activas</option>
+                                <option value="ESCALATED">Escaladas a humano</option>
+                                <option value="CLOSED">Cerradas</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                            <tr><th>ID</th><th>Visitante</th><th>Resumen</th><th>Estado</th><th>Actividad</th><th>Acciones</th></tr>
+                            </thead>
+                            <tbody id="conversationsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: PROSPECTOS -->
+            <section id="tab-leads" class="tab-section hidden">
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <h3>Prospectos Registrados</h3>
+                        <div class="toolbar">
+                            <select id="leadStatusFilter" class="form-control" style="width:auto;">
+                                <option value="">Todos los estados</option>
+                                <option value="NEW">Nuevos</option>
+                                <option value="CONTACTED">Contactados</option>
+                                <option value="ENROLLED">Inscritos</option>
+                                <option value="DISCARDED">Descartados</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                            <tr><th>Interesado / Tutor</th><th>Edad</th><th>Contacto</th><th>Disciplina</th><th>Estado</th><th>Registro</th><th>Acciones</th></tr>
+                            </thead>
+                            <tbody id="leadsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: ATENCIÓN HUMANA -->
+            <section id="tab-contacts" class="tab-section hidden">
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <h3>Solicitudes de Atención Humana</h3>
+                        <div class="toolbar">
+                            <select id="contactStatusFilter" class="form-control" style="width:auto;">
+                                <option value="">Todos los estados</option>
+                                <option value="PENDING">Pendientes</option>
+                                <option value="IN_PROGRESS">En proceso</option>
+                                <option value="RESOLVED">Resueltas</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                            <tr><th>Nombre</th><th>Contacto</th><th>Motivo</th><th>Estado</th><th>Fecha</th><th>Acciones</th></tr>
+                            </thead>
+                            <tbody id="contactsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: FAQS -->
+            <section id="tab-faqs" class="tab-section hidden">
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <div>
+                            <h3>Preguntas Frecuentes (Fuente prioritaria de KODAMA AI)</h3>
+                            <p class="form-hint">El motor RAG consulta estas respuestas como fuente de mayor prioridad.</p>
+                        </div>
+                        <button id="newFaqBtn" type="button" class="btn btn-primary btn-sm">+ Nueva FAQ</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                            <tr><th>Pregunta</th><th>Respuesta</th><th>Categoría</th><th>Estado</th><th>Acciones</th></tr>
+                            </thead>
+                            <tbody id="faqsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 6: INFORMACIÓN ESCOLAR -->
+            <section id="tab-school" class="tab-section hidden">
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <div>
+                            <h3>Información Institucional Configurable</h3>
+                            <p class="form-hint">Los campos marcados como PENDIENTE nunca serán inventados por la IA; el asistente indicará que requieren confirmación de la escuela.</p>
+                        </div>
+                        <button id="newSchoolInfoBtn" type="button" class="btn btn-primary btn-sm" data-admin-only>+ Nuevo bloque</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                            <tr><th>Bloque</th><th>Categoría</th><th>Contenido</th><th>Estado</th><th>Acciones</th></tr>
+                            </thead>
+                            <tbody id="schoolInfoTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 7: PROGRAMAS Y HORARIOS -->
+            <section id="tab-programs" class="tab-section hidden">
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <div>
+                            <h3>Disciplinas, Programas y Horarios</h3>
+                            <p class="form-hint">Administra Taekwondo, Karate-Do y sus horarios vigentes para consulta en el chatbot.</p>
+                        </div>
+                        <button id="newProgramBtn" type="button" class="btn btn-primary btn-sm" data-admin-only>+ Nuevo programa</button>
+                    </div>
+                    <div id="programsContainer"></div>
+                </div>
+            </section>
+
+            <!-- TAB 8: BASE DE CONOCIMIENTO IA -->
+            <section id="tab-knowledge" class="tab-section hidden">
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <div>
+                            <h3>Base de Conocimiento para IA (RAG)</h3>
+                            <p class="form-hint">Documentos internos que enriquecen las respuestas contextuales de KODAMA AI.</p>
+                        </div>
+                        <button id="newKnowledgeBtn" type="button" class="btn btn-primary btn-sm" data-admin-only>+ Nuevo documento</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                            <tr><th>Título</th><th>Categoría</th><th>Contenido</th><th>Estado</th><th>Acciones</th></tr>
+                            </thead>
+                            <tbody id="knowledgeTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<!-- Modal genérico reutilizable del panel -->
+<div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h2 id="adminModalTitle">Editar</h2>
+            <button id="closeAdminModal" type="button" class="modal-close" aria-label="Cerrar">&times;</button>
+        </div>
+        <div id="adminModalBody"></div>
+    </div>
+</div>
+
+<div id="adminToastContainer" class="toast-container" aria-live="polite"></div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

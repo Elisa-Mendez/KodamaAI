@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KODAMA AI — Asistente Virtual | Escuela de Artes Marciales KODAMA</title>
+    <meta name="description" content="Asistente virtual inteligente de la Escuela de Artes Marciales KODAMA. Orientación sobre Taekwondo, Karate-Do, formación e inscripciones.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/chat.css">
+</head>
+<body>
+<div class="chat-app-shell">
+    <!-- Overlay móvil -->
+    <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+    <!-- Barra lateral institucional -->
+    <aside id="dojoSidebar" class="dojo-sidebar" aria-label="Información de la Escuela KODAMA">
+        <div class="brand-block">
+            <div class="logo-slot" title="Espacio reservado para incorporar el logotipo oficial de KODAMA">
+                <img src="assets/images/logo-placeholder.svg" alt="Espacio reservado para logotipo oficial de KODAMA">
+            </div>
+            <div class="brand-title">
+                <h1>KODAMA AI</h1>
+                <p>Escuela de Artes Marciales KODAMA · Taekwondo &amp; Karate-Do</p>
+            </div>
+        </div>
+
+        <section class="sidebar-section">
+            <h2 class="sidebar-section-title">Nuestra Escuela</h2>
+            <div id="sidebarSchoolInfo">
+                <div class="info-pill-card">
+                    <p>Cargando información institucional...</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="sidebar-section">
+            <h2 class="sidebar-section-title">Disciplinas y Programas</h2>
+            <div id="sidebarPrograms">
+                <div class="info-pill-card">
+                    <p>Cargando programas disponibles...</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="sidebar-section">
+            <h2 class="sidebar-section-title">Preguntas Frecuentes</h2>
+            <div id="sidebarFaqs" class="quick-faq-list"></div>
+        </section>
+
+        <div class="sidebar-actions">
+            <button type="button" class="btn btn-primary" data-open-modal="leadModal">
+                Solicitar información / Inscripción
+            </button>
+            <button type="button" class="btn btn-gold" data-open-modal="contactModal">
+                Hablar con una persona
+            </button>
+            <a href="admin.html" class="btn btn-ghost">
+                Acceso Panel Administrativo
+            </a>
+        </div>
+    </aside>
+
+    <!-- Ventana principal de conversación -->
+    <main class="chat-main">
+        <header class="chat-header">
+            <div class="chat-header-left">
+                <button id="mobileMenuBtn" type="button" class="mobile-menu-btn" aria-label="Abrir menú de información">
+                    &#9776;
+                </button>
+                <img src="assets/icons/kodama-avatar.svg" alt="Avatar KODAMA AI" class="assistant-avatar">
+                <div class="chat-header-title">
+                    <h2>KODAMA AI</h2>
+                    <div class="connection-status">
+                        <span id="connectionDot" class="status-dot"></span>
+                        <span id="connectionText">Verificando conexión...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="chat-header-right">
+                <button type="button" class="btn btn-gold btn-sm" data-open-modal="leadModal">
+                    <span class="btn-label">Inscripción</span>
+                    <span aria-hidden="true">+</span>
+                </button>
+                <button id="newChatBtn" type="button" class="btn btn-ghost btn-sm" title="Iniciar nueva conversación">
+                    <span class="btn-label">Nueva charla</span>
+                    <span aria-hidden="true">&#8635;</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Banner contextual dinámico -->
+        <div id="contextBanner" class="context-banner hidden" role="status">
+            <span id="contextBannerText"></span>
+            <div class="context-banner-actions">
+                <button type="button" class="btn btn-primary btn-sm" data-open-modal="leadModal">Dejar mis datos</button>
+                <button type="button" class="btn btn-gold btn-sm" data-open-modal="contactModal">Atención humana</button>
+            </div>
+        </div>
+
+        <!-- Historial de mensajes -->
+        <section id="chatMessages" class="chat-messages" aria-live="polite" aria-label="Conversación con KODAMA AI"></section>
+
+        <!-- Preguntas sugeridas -->
+        <div id="suggestedBar" class="suggested-bar" aria-label="Preguntas sugeridas"></div>
+
+        <!-- Compositor -->
+        <footer class="chat-composer">
+            <form id="composerForm" class="composer-form">
+                <textarea
+                    id="messageInput"
+                    class="composer-input"
+                    rows="1"
+                    maxlength="1000"
+                    placeholder="Escribe tu consulta sobre Taekwondo, Karate-Do o la escuela KODAMA..."
+                    aria-label="Escribe tu mensaje"
+                    required
+                ></textarea>
+                <button id="sendBtn" type="submit" class="btn btn-primary">
+                    Enviar
+                </button>
+            </form>
+            <div class="composer-footer">
+                <span>KODAMA AI orienta con información oficial configurable por la escuela.</span>
+                <span id="charCount">0 / 1000</span>
+            </div>
+        </footer>
+    </main>
+</div>
+
+<!-- Modal: Captación de Prospecto (Lead) con Consentimiento Explícito -->
+<div id="leadModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="leadModalTitle">
+    <div class="modal-card">
+        <div class="modal-header">
+            <div>
+                <h2 id="leadModalTitle">Solicitud de Información e Inscripción</h2>
+                <p class="form-hint">Comparte tus datos para que el equipo de KODAMA te brinde atención personalizada.</p>
+            </div>
+            <button type="button" class="modal-close" data-close-modal="leadModal" aria-label="Cerrar">&times;</button>
+        </div>
+
+        <div id="leadAlert" class="alert hidden"></div>
+
+        <form id="leadForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="leadFullName">Nombre del interesado *</label>
+                    <input id="leadFullName" name="fullName" type="text" class="form-control" maxlength="120" required placeholder="Ej. Mariana López">
+                </div>
+                <div class="form-group">
+                    <label for="leadAge">Edad del interesado</label>
+                    <input id="leadAge" name="interestedAge" type="number" min="3" max="99" class="form-control" placeholder="Ej. 10 o 28">
+                </div>
+            </div>
+
+            <div id="guardianGroup" class="form-group">
+                <label for="leadGuardian">Nombre del padre o tutor (solo si aplica para un menor)</label>
+                <input id="leadGuardian" name="guardianName" type="text" class="form-control" maxlength="120" placeholder="Nombre del responsable adulto">
+                <span class="form-hint">Para proteger a los menores, solo recopilamos los datos mínimos necesarios a través de su padre, madre o tutor.</span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="leadPhone">Teléfono de contacto *</label>
+                    <input id="leadPhone" name="phone" type="tel" class="form-control" maxlength="40" required placeholder="Ej. +52 55 0000 0000">
+                </div>
+                <div class="form-group">
+                    <label for="leadEmail">Correo electrónico (opcional)</label>
+                    <input id="leadEmail" name="email" type="email" class="form-control" maxlength="120" placeholder="correo@ejemplo.com">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="leadDiscipline">Disciplina de interés *</label>
+                    <select id="leadDiscipline" name="disciplineInterest" class="form-control" required>
+                        <option value="">Selecciona una opción</option>
+                        <option value="Taekwondo">Taekwondo</option>
+                        <option value="Karate-Do">Karate-Do</option>
+                        <option value="Ambas / Deseo orientación">Ambas / Deseo orientación</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="leadModality">Modalidad de interés</label>
+                    <input id="leadModality" name="modalityInterest" type="text" class="form-control" maxlength="80" placeholder="Ej. Presencial, infantil, adultos">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="leadExperience">Experiencia previa</label>
+                <input id="leadExperience" name="previousExperience" type="text" class="form-control" maxlength="150" placeholder="Ej. Principiante sin experiencia / Cinta amarilla">
+            </div>
+
+            <div class="form-group">
+                <label for="leadComments">Comentarios adicionales</label>
+                <textarea id="leadComments" name="comments" class="form-control" maxlength="1000" placeholder="Cuéntanos tus dudas, disponibilidad o metas..."></textarea>
+            </div>
+
+            <div class="consent-box">
+                <input id="leadConsent" name="consentGiven" type="checkbox" required>
+                <label for="leadConsent">
+                    Otorgo mi consentimiento expreso para que la Escuela de Artes Marciales KODAMA almacene estos datos únicamente con fines de orientación, contacto y seguimiento de inscripción.
+                </label>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-close-modal="leadModal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Enviar solicitud</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Transferencia a Atención Humana -->
+<div id="contactModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle">
+    <div class="modal-card">
+        <div class="modal-header">
+            <div>
+                <h2 id="contactModalTitle">Solicitar Atención Humana</h2>
+                <p class="form-hint">Conectaremos tu conversación con un instructor o administrador de KODAMA.</p>
+            </div>
+            <button type="button" class="modal-close" data-close-modal="contactModal" aria-label="Cerrar">&times;</button>
+        </div>
+
+        <div id="officialChannelNotice" class="alert alert-info hidden"></div>
+        <div id="contactAlert" class="alert hidden"></div>
+
+        <form id="contactForm">
+            <div class="form-group">
+                <label for="contactName">Tu nombre</label>
+                <input id="contactName" name="requesterName" type="text" class="form-control" maxlength="120" placeholder="Ej. Carlos Ramírez">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="contactInfo">Teléfono o correo para contactarte *</label>
+                    <input id="contactInfo" name="contactInfo" type="text" class="form-control" maxlength="150" required placeholder="Teléfono o correo electrónico">
+                </div>
+                <div class="form-group">
+                    <label for="contactChannel">Canal preferido</label>
+                    <select id="contactChannel" name="preferredChannel" class="form-control">
+                        <option value="Cualquiera">Cualquiera</option>
+                        <option value="Teléfono">Llamada telefónica</option>
+                        <option value="Mensajería">Mensajería instantánea</option>
+                        <option value="Correo electrónico">Correo electrónico</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="contactReason">¿En qué podemos ayudarte? *</label>
+                <textarea id="contactReason" name="reason" class="form-control" maxlength="1500" required placeholder="Indica tu duda o tema que deseas tratar con nuestro equipo..."></textarea>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-close-modal="contactModal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Registrar solicitud</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+<script src="js/api.js"></script>
+<script src="js/chat.js"></script>
+</body>
+</html>

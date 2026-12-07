@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Avatar KODAMA AI">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E2533"/>
+      <stop offset="100%" stop-color="#11151D"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C8A24A"/>
+      <stop offset="100%" stop-color="#C2272D"/>
+    </linearGradient>
+  </defs>
+  <circle cx="24" cy="24" r="22" fill="url(#bg)" stroke="url(#ring)" stroke-width="2"/>
+  <circle cx="24" cy="24" r="14.5" fill="none" stroke="#C8A24A" stroke-opacity="0.35" stroke-width="1"/>
+  <path d="M17 15v18M17 24l11-9M20 22l10 11" fill="none" stroke="#F4F1EA" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="33" cy="14" r="2.2" fill="#C2272D"/>
+</svg>
