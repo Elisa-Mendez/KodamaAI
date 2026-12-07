@@ -188,7 +188,7 @@
             { label: 'Atención Humana', value: data.pendingContactRequests, sub: 'Solicitudes pendientes' },
             { label: 'Preguntas Frecuentes', value: data.activeFaqs, sub: 'Activas en motor RAG' },
             { label: 'Programas Activos', value: data.activePrograms, sub: `${data.activeKnowledgeDocuments} documentos IA` },
-            { label: 'Estado OpenAI', value: data.aiConfigured ? 'Activa' : 'Limitada', sub: data.aiConfigured ? 'API Key configurada' : 'Sin OPENAI_API_KEY' }
+            { label: 'Estado Google GenAI', value: data.aiConfigured ? 'Activa' : 'Limitada', sub: data.aiConfigured ? 'API Key configurada' : 'Sin GOOGLE_API_KEY' }
         ];
 
         kpis.forEach((k) => {
@@ -283,7 +283,7 @@
                 msgEl.className = `transcript-msg ${m.sender === 'USER' ? 'user' : 'assistant'}`;
                 const hdr = document.createElement('div');
                 hdr.className = 'transcript-msg-header';
-                hdr.textContent = `${m.sender === 'USER' ? 'Visitante' : 'KODAMA AI'} · ${formatDate(m.createdAt)}${m.aiGenerated ? ' · OpenAI' : ''}`;
+                hdr.textContent = `${m.sender === 'USER' ? 'Visitante' : 'KODAMA AI'} · ${formatDate(m.createdAt)}${m.aiGenerated ? ' · Google GenAI' : ''}`;
                 const txt = document.createElement('div');
                 txt.textContent = m.content;
                 msgEl.append(hdr, txt);

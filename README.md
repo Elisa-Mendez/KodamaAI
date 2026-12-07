@@ -6,7 +6,7 @@ Aplicación web **Full Stack** diseñada y construida para la **Escuela de Artes
 
 ## Características Principales
 
-- **Chatbot Conversacional con IA Real (OpenAI API)**: Personalidad marcial respetuosa, clara y orientadora, con memoria de contexto conversacional, límite de tasa por sesión/IP y degradación controlada cuando OpenAI no esté disponible.
+- **Chatbot Conversacional con IA Real (Google GenAI / Gemini)**: Personalidad marcial respetuosa, clara y orientadora, con memoria de contexto conversacional, límite de tasa por sesión/IP y degradación controlada cuando Google GenAI no esté disponible.
 - **Motor RAG sobre Base de Datos MySQL**: Recuperación priorizada de **Preguntas Frecuentes (FAQs)**, **Información Institucional Configurable**, **Programas/Horarios** y **Documentos de Conocimiento**.
 - **Integridad de Datos Institucionales**: Precios, horarios, promociones, direcciones, edades mínimas y canales de contacto **nunca se inventan**. Los campos no configurados se marcan explícitamente para que la IA solicite confirmación directa de la escuela.
 - **Captación Ética de Prospectos (Leads)**: Consentimiento expreso obligatorio (`consentGiven = true` + marca de tiempo) y protección a menores (solicita padre/madre o tutor cuando el interesado es menor de 18 años).
@@ -23,7 +23,7 @@ Aplicación web **Full Stack** diseñada y construida para la **Escuela de Artes
 | **Frontend** | HTML5, CSS3, JavaScript Vanilla (ES6+), Fetch API, Diseño Responsive |
 | **Backend** | Java 21, Spring Boot 3.4, Spring Web, Spring Data JPA, Spring Validation, Spring Security, Maven |
 | **Base de Datos** | MySQL 8, Hibernate, JPA, Flyway (migraciones versionadas) |
-| **Inteligencia Artificial** | OpenAI Chat Completions API (integración exclusivamente en backend) + RAG ligero en MySQL |
+| **Inteligencia Artificial** | Google GenAI Java SDK (integración exclusivamente en backend) + RAG ligero en MySQL |
 | **Seguridad** | JWT (HMAC-SHA256), BCrypt, RBAC (`ROLE_ADMIN` / `ROLE_STAFF`), CORS configurable |
 | **Pruebas** | JUnit 5, Mockito, Spring Boot Test, MockMvc, H2 (`MODE=MySQL`) |
 | **Despliegue** | Dockerfile multi-stage (Java 21 JRE), Nginx reverse proxy, Docker Compose |
@@ -37,7 +37,7 @@ El backend sigue una arquitectura en capas bajo `com.kodama.ai`:
 - `config`: Configuración de OpenAPI/Swagger, CORS, properties tipadas y bootstrap seguro de usuarios iniciales.
 - `controller`: Endpoints REST delgados con validación de contratos (`@Valid`).
 - `service`: Lógica de negocio, reglas de consentimiento, orquestación conversacional y transacciones.
-- `ai`: Cliente HTTP independiente para OpenAI (`OpenAiClient`), constructor de prompt de sistema (`KodamaPromptBuilder`), motor de recuperación (`RagKnowledgeService`) y limitador de tasa (`RateLimiterService`).
+- `ai`: Cliente Google GenAI (`GoogleGenAiClient`), constructor de prompt de sistema (`KodamaPromptBuilder`), motor de recuperación (`RagKnowledgeService`) y limitador de tasa (`RateLimiterService`).
 - `repository`: 11 repositorios Spring Data JPA.
 - `entity`: 11 entidades relacionales normalizadas (`roles`, `users`, `conversations`, `messages`, `leads`, `faqs`, `school_information`, `programs`, `schedules`, `knowledge_documents`, `contact_requests`).
 - `dto` & `mapper`: Contratos inmutables de solicitud/respuesta desacoplados del modelo JPA.
@@ -52,7 +52,7 @@ Consulta el detalle completo y diagramas en [docs/ARCHITECTURE.md](docs/ARCHITEC
 
 - **Java JDK 21** (`java -version`)
 - **MySQL 8.0** (o **Docker & Docker Compose** para levantar todo con un comando)
-- **Clave API de OpenAI** (`OPENAI_API_KEY`) — opcional para pruebas locales; sin clave, el sistema opera en modo guiado con degradación controlada y atención humana.
+- **Clave API de Google GenAI** (`GOOGLE_API_KEY`) — opcional para pruebas locales; sin clave, el sistema opera en modo guiado con degradación controlada y atención humana.
 - **Maven 3.9+** (o el wrapper incluido `./mvnw` / `mvnw.cmd`).
 
 ---
@@ -63,7 +63,7 @@ Consulta el detalle completo y diagramas en [docs/ARCHITECTURE.md](docs/ARCHITEC
    ```bash
    cp .env.example .env
    ```
-2. Edita `.env` con tus credenciales locales o de producción (**nunca subas `.env` ni tu `OPENAI_API_KEY` a GitHub**):
+2. Edita `.env` con tus credenciales locales o de producción (**nunca subas `.env` ni tu `GOOGLE_API_KEY` a GitHub**):
 
 | Variable | Descripción | Valor ejemplo |
 |---|---|---|
@@ -71,9 +71,9 @@ Consulta el detalle completo y diagramas en [docs/ARCHITECTURE.md](docs/ARCHITEC
 | `DB_HOST` / `DB_PORT` / `DB_NAME` | Conexión a MySQL 8 | `localhost` / `3306` / `kodama_ai` |
 | `DB_USERNAME` / `DB_PASSWORD` | Credenciales de base de datos | `kodama_user` / `...` |
 | `JWT_SECRET` | Secreto HMAC-SHA256 (>= 64 caracteres en prod) | *(clave aleatoria segura)* |
-| `OPENAI_API_KEY` | API Key oficial de OpenAI (solo backend) | `sk-...` |
-| `OPENAI_MODEL` | Modelo de OpenAI a utilizar | `gpt-4o-mini` |
-| `OPENAI_MAX_TOKENS` | Tope de tokens por respuesta | `500` |
+| `GOOGLE_API_KEY` | API Key oficial de Google GenAI (solo backend) | *(clave de Google AI Studio)* |
+| `GOOGLE_GENAI_MODEL` | Modelo Gemini a utilizar | `gemini-3.5-flash-lite` |
+| `GOOGLE_GENAI_MAX_OUTPUT_TOKENS` | Tope de tokens de salida por respuesta | `500` |
 | `KODAMA_CHAT_RATE_LIMIT_PER_MINUTE` | Límite de mensajes por minuto por sesión/IP | `20` |
 | `CORS_ALLOWED_ORIGINS` | Orígenes frontend permitidos separados por coma | `http://localhost:5500,http://localhost:3000` |
 
@@ -101,7 +101,7 @@ FLUSH PRIVILEGES;
 
 ```bash
 cp .env.example .env
-# Configura tu OPENAI_API_KEY y contraseñas seguras en .env
+# Configura tu GOOGLE_API_KEY y contraseñas seguras en .env
 docker compose up --build
 ```
 
@@ -115,11 +115,11 @@ docker compose up --build
 ```bash
 cd backend
 # En Windows (PowerShell):
-$env:OPENAI_API_KEY="sk-tu-clave-real"
+$env:GOOGLE_API_KEY="tu-clave-de-google"
 .\mvnw.cmd spring-boot:run
 
 # En Linux / macOS:
-export OPENAI_API_KEY="sk-tu-clave-real"
+export GOOGLE_API_KEY="tu-clave-de-google"
 ./mvnw spring-boot:run
 ```
 El backend iniciará en `http://localhost:8080`.
@@ -158,8 +158,8 @@ Al arrancar por primera vez, `AdminBootstrapRunner` crea las cuentas iniciales (
 ### Públicos (Chatbot y Consulta)
 | Método | Ruta | Descripción |
 |---|---|---|
-| `GET` | `/api/health` | Estado del backend y disponibilidad de OpenAI |
-| `POST` | `/api/chat/message` | Enviar mensaje al asistente KODAMA AI (RAG + OpenAI + fallback) |
+| `GET` | `/api/health` | Estado del backend y disponibilidad de Google GenAI |
+| `POST` | `/api/chat/message` | Enviar mensaje al asistente KODAMA AI (RAG + Google GenAI + fallback) |
 | `GET` | `/api/chat/conversations/{id}` | Detalle de una conversación |
 | `GET` | `/api/chat/conversations/{id}/messages` | Mensajes de una conversación |
 | `POST` | `/api/chat/contact-requests` | Registrar solicitud de atención humana |
@@ -201,7 +201,7 @@ Incluye verificación explícita de:
 - Validación de esquema Hibernate contra migraciones Flyway (11 tablas).
 - Motor RAG y marcado `[NO CONFIGURADO]` para evitar invención de datos.
 - Registro de prospectos (consentimiento obligatorio y tutela para menores).
-- Flujo de chat con OpenAI real (mockeado en unitarios) y **funcionamiento controlado cuando OpenAI no está disponible**, ofreciendo atención humana.
+- Flujo de chat con Google GenAI real (mockeado en unitarios) y **funcionamiento controlado cuando Google GenAI no está disponible**, ofreciendo atención humana.
 - Autenticación JWT y autorización diferenciada `ROLE_ADMIN` vs `ROLE_STAFF`.
 
 ---
