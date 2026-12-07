@@ -2,19 +2,16 @@ package com.kodama.ai.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-@ConfigurationProperties(prefix = "kodama.ai.openai")
-public class OpenAiProperties {
+@ConfigurationProperties(prefix = "kodama.ai.google-genai")
+public class GoogleGenAiProperties {
     private String apiKey = "";
-    private String baseUrl = "https://api.openai.com/v1";
-    private String model = "gpt-4o-mini";
-    private int maxTokens = 500;
+    private String model = "gemini-3.5-flash-lite";
+    private int maxOutputTokens = 500;
     private double temperature = 0.4;
     private int timeoutSeconds = 25;
 
     public boolean isConfigured() {
-        return apiKey != null
-                && !apiKey.isBlank()
-                && !apiKey.equals("sk-your-openai-api-key-here");
+        return apiKey != null && !apiKey.isBlank();
     }
 
     public String getApiKey() {
@@ -25,14 +22,6 @@ public class OpenAiProperties {
         this.apiKey = apiKey;
     }
 
-    public String getBaseUrl() {
-        return baseUrl;
-    }
-
-    public void setBaseUrl(String baseUrl) {
-        this.baseUrl = baseUrl;
-    }
-
     public String getModel() {
         return model;
     }
@@ -41,12 +30,12 @@ public class OpenAiProperties {
         this.model = model;
     }
 
-    public int getMaxTokens() {
-        return maxTokens;
+    public int getMaxOutputTokens() {
+        return maxOutputTokens;
     }
 
-    public void setMaxTokens(int maxTokens) {
-        this.maxTokens = maxTokens;
+    public void setMaxOutputTokens(int maxOutputTokens) {
+        this.maxOutputTokens = maxOutputTokens;
     }
 
     public double getTemperature() {

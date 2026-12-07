@@ -1,9 +1,9 @@
 package com.kodama.ai.service;
 
 import com.kodama.ai.ai.KodamaPromptBuilder;
-import com.kodama.ai.ai.OpenAiClient;
-import com.kodama.ai.ai.OpenAiCompletionResult;
-import com.kodama.ai.ai.OpenAiMessage;
+import com.kodama.ai.ai.GoogleGenAiClient;
+import com.kodama.ai.ai.GoogleGenAiCompletionResult;
+import com.kodama.ai.ai.GoogleGenAiMessage;
 import com.kodama.ai.ai.RagKnowledgeService;
 import com.kodama.ai.ai.RateLimiterService;
 import com.kodama.ai.config.ChatProperties;
@@ -52,7 +52,7 @@ public class ChatService {
     private final MessageRepository messageRepository;
     private final RagKnowledgeService ragKnowledgeService;
     private final KodamaPromptBuilder promptBuilder;
-    private final OpenAiClient openAiClient;
+    private final GoogleGenAiClient googleGenAiClient;
     private final RateLimiterService rateLimiterService;
     private final ChatProperties chatProperties;
     private final KodamaMapper mapper;
@@ -61,7 +61,7 @@ public class ChatService {
                        MessageRepository messageRepository,
                        RagKnowledgeService ragKnowledgeService,
                        KodamaPromptBuilder promptBuilder,
-                       OpenAiClient openAiClient,
+                       GoogleGenAiClient googleGenAiClient,
                        RateLimiterService rateLimiterService,
                        ChatProperties chatProperties,
                        KodamaMapper mapper) {
@@ -69,7 +69,7 @@ public class ChatService {
         this.messageRepository = messageRepository;
         this.ragKnowledgeService = ragKnowledgeService;
         this.promptBuilder = promptBuilder;
-        this.openAiClient = openAiClient;
+        this.googleGenAiClient = googleGenAiClient;
         this.rateLimiterService = rateLimiterService;
         this.chatProperties = chatProperties;
         this.mapper = mapper;
@@ -108,11 +108,11 @@ public class ChatService {
         List<Message> recentAsc = new ArrayList<>(recentDesc);
         Collections.reverse(recentAsc);
 
-        List<OpenAiMessage> openAiMessages = new ArrayList<>();
-        openAiMessages.add(new OpenAiMessage("system", promptBuilder.buildSystemPrompt(ragContext)));
+        List<GoogleGenAiMessage> genAiMessages = new ArrayList<>();
+        genAiMessages.add(new GoogleGenAiMessage("system", promptBuilder.buildSystemPrompt(ragContext)));
         for (Message msg : recentAsc) {
             String role = msg.getSender() == MessageSender.USER ? "user" : "assistant";
-            openAiMessages.add(new OpenAiMessage(role, msg.getContent()));
+            genAiMessages.add(new GoogleGenAiMessage(role, msg.getContent()));
         }
 
         String assistantText;
@@ -122,13 +122,13 @@ public class ChatService {
         boolean humanHandoffRecommended = requestedHuman;
 
         try {
-            OpenAiCompletionResult completion = openAiClient.generateChatCompletion(openAiMessages);
+            GoogleGenAiCompletionResult completion = googleGenAiClient.generateChatCompletion(genAiMessages);
             assistantText = completion.content();
             tokensUsed = completion.totalTokens();
             aiGenerated = true;
             aiAvailable = true;
         } catch (AiServiceException ex) {
-            log.warn("OpenAI unavailable during conversation {}: {}", conversation.getId(), ex.getMessage());
+            log.warn("Google GenAI unavailable during conversation {}: {}", conversation.getId(), ex.getMessage());
             assistantText = buildControlledFallbackResponse(ragContext, requestedHuman, ex.isRateLimited());
             aiGenerated = false;
             aiAvailable = false;

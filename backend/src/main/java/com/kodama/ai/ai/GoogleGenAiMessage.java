@@ -1,6 +1,6 @@
 package com.kodama.ai.ai;
 
-public record OpenAiMessage(
+public record GoogleGenAiMessage(
         String role,
         String content
 ) {}

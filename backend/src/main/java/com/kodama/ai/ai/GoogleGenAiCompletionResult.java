@@ -1,6 +1,6 @@
 package com.kodama.ai.ai;
 
-public record OpenAiCompletionResult(
+public record GoogleGenAiCompletionResult(
         String content,
         Integer totalTokens
 ) {}

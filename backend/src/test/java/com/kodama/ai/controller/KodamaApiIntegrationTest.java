@@ -29,8 +29,8 @@ class KodamaApiIntegrationTest {
     private ObjectMapper objectMapper;
 
     @Test
-    void chatShouldWorkGracefullyWhenOpenAiIsUnavailableAndPersistHistory() throws Exception {
-        // En el perfil test, OPENAI_API_KEY está vacío, simulando indisponibilidad de OpenAI
+    void chatShouldWorkGracefullyWhenGoogleGenAiIsUnavailableAndPersistHistory() throws Exception {
+        // En el perfil test, GOOGLE_API_KEY está vacío, simulando indisponibilidad de Google GenAI
         MvcResult chatResult = mockMvc.perform(post("/api/chat/message")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(

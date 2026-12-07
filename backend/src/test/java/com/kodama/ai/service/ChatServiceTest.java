@@ -1,8 +1,8 @@
 package com.kodama.ai.service;
 
 import com.kodama.ai.ai.KodamaPromptBuilder;
-import com.kodama.ai.ai.OpenAiClient;
-import com.kodama.ai.ai.OpenAiCompletionResult;
+import com.kodama.ai.ai.GoogleGenAiClient;
+import com.kodama.ai.ai.GoogleGenAiCompletionResult;
 import com.kodama.ai.ai.RagKnowledgeService;
 import com.kodama.ai.ai.RateLimiterService;
 import com.kodama.ai.config.ChatProperties;
@@ -44,7 +44,7 @@ class ChatServiceTest {
     private RagKnowledgeService ragKnowledgeService;
 
     @Mock
-    private OpenAiClient openAiClient;
+    private GoogleGenAiClient googleGenAiClient;
 
     private ChatService chatService;
 
@@ -59,7 +59,7 @@ class ChatServiceTest {
                 messageRepository,
                 ragKnowledgeService,
                 new KodamaPromptBuilder(),
-                openAiClient,
+                googleGenAiClient,
                 new RateLimiterService(chatProperties),
                 chatProperties,
                 new KodamaMapper()
@@ -67,7 +67,7 @@ class ChatServiceTest {
     }
 
     @Test
-    void processMessageShouldReturnOpenAiResponseAndPersistMessages() {
+    void processMessageShouldReturnGoogleGenAiResponseAndPersistMessages() {
         when(conversationRepository.save(any(Conversation.class))).thenAnswer(inv -> {
             Conversation c = inv.getArgument(0);
             if (c.getId() == null) c.setId(1L);
@@ -82,8 +82,8 @@ class ChatServiceTest {
                 .thenReturn(List.of());
         when(ragKnowledgeService.retrieveContext(anyString()))
                 .thenReturn(new RagKnowledgeService.RagContext("Contexto oficial KODAMA", Optional.empty(), null));
-        when(openAiClient.generateChatCompletion(anyList()))
-                .thenReturn(new OpenAiCompletionResult("¡Hola! En KODAMA impartimos Taekwondo y Karate-Do.", 142));
+        when(googleGenAiClient.generateChatCompletion(anyList()))
+                .thenReturn(new GoogleGenAiCompletionResult("¡Hola! En KODAMA impartimos Taekwondo y Karate-Do.", 142));
 
         ChatMessageResponse response = chatService.processMessage(
                 new ChatMessageRequest(null, null, null, "Hola, quiero aprender artes marciales"),
@@ -99,7 +99,7 @@ class ChatServiceTest {
     }
 
     @Test
-    void processMessageShouldFallbackGracefullyWhenOpenAiFails() {
+    void processMessageShouldFallbackGracefullyWhenGoogleGenAiFails() {
         Faq matchedFaq = new Faq();
         matchedFaq.setQuestion("¿Qué disciplinas se imparten en KODAMA?");
         matchedFaq.setAnswer("En KODAMA impartimos Taekwondo y Karate-Do.");
@@ -114,8 +114,8 @@ class ChatServiceTest {
                 .thenReturn(List.of());
         when(ragKnowledgeService.retrieveContext(anyString()))
                 .thenReturn(new RagKnowledgeService.RagContext("Contexto", Optional.of(matchedFaq), "Atención oficial en recepción"));
-        when(openAiClient.generateChatCompletion(anyList()))
-                .thenThrow(new AiServiceException("Timeout OpenAI"));
+        when(googleGenAiClient.generateChatCompletion(anyList()))
+                .thenThrow(new AiServiceException("Timeout Google GenAI"));
 
         ChatMessageResponse response = chatService.processMessage(
                 new ChatMessageRequest(null, null, null, "¿Qué disciplinas imparten?"),
@@ -142,8 +142,8 @@ class ChatServiceTest {
                 .thenReturn(List.of());
         when(ragKnowledgeService.retrieveContext(anyString()))
                 .thenReturn(new RagKnowledgeService.RagContext("Contexto", Optional.empty(), null));
-        when(openAiClient.generateChatCompletion(anyList()))
-                .thenReturn(new OpenAiCompletionResult("Con gusto te canalizamos con nuestro equipo.", 60));
+        when(googleGenAiClient.generateChatCompletion(anyList()))
+                .thenReturn(new GoogleGenAiCompletionResult("Con gusto te canalizamos con nuestro equipo.", 60));
 
         ChatMessageResponse response = chatService.processMessage(
                 new ChatMessageRequest(null, null, null, "Quiero hablar con una persona de la escuela"),

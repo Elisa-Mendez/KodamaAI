@@ -1,6 +1,6 @@
 package com.kodama.ai.service;
 
-import com.kodama.ai.config.OpenAiProperties;
+import com.kodama.ai.config.GoogleGenAiProperties;
 import com.kodama.ai.dto.response.ContactRequestResponse;
 import com.kodama.ai.dto.response.ConversationSummaryResponse;
 import com.kodama.ai.dto.response.DashboardResponse;
@@ -31,7 +31,7 @@ public class DashboardService {
     private final FaqRepository faqRepository;
     private final ProgramRepository programRepository;
     private final KnowledgeDocumentRepository knowledgeDocumentRepository;
-    private final OpenAiProperties openAiProperties;
+    private final GoogleGenAiProperties googleGenAiProperties;
     private final KodamaMapper mapper;
 
     public DashboardService(ConversationRepository conversationRepository,
@@ -41,7 +41,7 @@ public class DashboardService {
                             FaqRepository faqRepository,
                             ProgramRepository programRepository,
                             KnowledgeDocumentRepository knowledgeDocumentRepository,
-                            OpenAiProperties openAiProperties,
+                            GoogleGenAiProperties googleGenAiProperties,
                             KodamaMapper mapper) {
         this.conversationRepository = conversationRepository;
         this.messageRepository = messageRepository;
@@ -50,7 +50,7 @@ public class DashboardService {
         this.faqRepository = faqRepository;
         this.programRepository = programRepository;
         this.knowledgeDocumentRepository = knowledgeDocumentRepository;
-        this.openAiProperties = openAiProperties;
+        this.googleGenAiProperties = googleGenAiProperties;
         this.mapper = mapper;
     }
 
@@ -89,7 +89,7 @@ public class DashboardService {
                 faqRepository.countByActiveTrue(),
                 programRepository.countByActiveTrue(),
                 knowledgeDocumentRepository.countByActiveTrue(),
-                openAiProperties.isConfigured(),
+                googleGenAiProperties.isConfigured(),
                 recentConversations,
                 recentLeads,
                 pendingContacts

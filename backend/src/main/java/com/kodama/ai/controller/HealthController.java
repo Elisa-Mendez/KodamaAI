@@ -1,6 +1,6 @@
 package com.kodama.ai.controller;
 
-import com.kodama.ai.config.OpenAiProperties;
+import com.kodama.ai.config.GoogleGenAiProperties;
 import com.kodama.ai.dto.response.HealthResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -15,15 +15,15 @@ import java.time.Instant;
 @Tag(name = "Sistema", description = "Estado de conexión y disponibilidad del servicio")
 public class HealthController {
 
-    private final OpenAiProperties openAiProperties;
+    private final GoogleGenAiProperties googleGenAiProperties;
 
-    public HealthController(OpenAiProperties openAiProperties) {
-        this.openAiProperties = openAiProperties;
+    public HealthController(GoogleGenAiProperties googleGenAiProperties) {
+        this.googleGenAiProperties = googleGenAiProperties;
     }
 
     @GetMapping
-    @Operation(summary = "Verifica estado del backend y disponibilidad de OpenAI")
+    @Operation(summary = "Verifica estado del backend y disponibilidad de Google GenAI")
     public HealthResponse health() {
-        return new HealthResponse("UP", "KODAMA AI Backend", openAiProperties.isConfigured(), Instant.now());
+        return new HealthResponse("UP", "KODAMA AI Backend", googleGenAiProperties.isConfigured(), Instant.now());
     }
 }
